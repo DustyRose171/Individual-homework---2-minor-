@@ -10,7 +10,7 @@
     "build": "vite build",
     "start": "node server/index.js",
     "seed": "node server/seed.js",
-    "test": "node --test test",
+    "test": "node --test",
     "data": "node scripts/build-data.mjs",
     "db:snapshot": "node scripts/db-snapshot.mjs",
     "db:view": "node scripts/db-view.mjs"
