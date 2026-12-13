@@ -4,7 +4,7 @@
 
 Документы: [PRD.md](PRD.md) — требования, сценарии и раздел о данных, [ARCHITECTURE.md](ARCHITECTURE.md) — устройство, схема базы и путь на VPS, [DESIGN.md](DESIGN.md) — оформление и tone of voice, [AGENTS.md](AGENTS.md) — правила запуска, особенности и ритуалы, [BOOTSTRAP.md](BOOTSTRAP.md) — переход на Bootstrap.
 
-## Первый запуск
+## Запуск и тесты
 
 Нужен Node.js 23.4+ (проверено на 26.13.0): встроенный `node:sqlite` появился в 22 только с флагом `--experimental-sqlite`. В этом окружении Node лежит в `C:\Program Files\nodejs`, но не в PATH:
 
@@ -28,6 +28,14 @@ npm run dev
 Открыть <http://localhost:5173>, нажать **«Войти»**, ввести `SEED_EMAIL` и `SEED_PASSWORD` из `.env`. Новые аккаунты создаются там же кнопкой «Создать новый аккаунт».
 
 > `.env` содержит пароль и в репозиторий не попадает. В git хранится только `.env.example` с заглушкой.
+
+### Тесты
+
+```powershell
+npm test
+```
+
+Тесты не требуют запущенного `npm run dev`: они поднимают приложение на временной БД и не трогают `data/app.db`. Проверить production-сборку можно командой `npm run build`.
 
 ## Скрипты
 
@@ -142,6 +150,8 @@ screenshots/              скриншоты проверок (в git не по�
 | `COOKIE_NAME` | `anatolia_session` | имя cookie |
 | `DEV_ORIGIN` | `http://localhost:5173` | разрешённый Origin фронтенда |
 | `SEED_EMAIL` / `SEED_PASSWORD` | — | тестовый пользователь для `npm run seed` |
+
+Все переменные перечислены в [.env.example](.env.example); реальных паролей и других секретов там нет.
 
 ## Ограничения
 
