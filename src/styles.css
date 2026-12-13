@@ -477,6 +477,35 @@ body {
   background-color: var(--parchment-deep);
 }
 
+/* Сброс обзора: та же золотая оправа, что у кнопок масштаба */
+
+.reset-view-control {
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.reset-view-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--ink);
+  background-color: var(--parchment);
+  border: 0;
+  cursor: pointer;
+}
+
+.reset-view-button:hover {
+  background-color: var(--parchment-deep);
+}
+
+.reset-view-button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
 .leaflet-top .leaflet-control {
   margin-top: 18px;
 }

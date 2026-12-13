@@ -1,11 +1,12 @@
 import L from 'leaflet';
 import { useEffect, useState } from 'react';
 import { MapContainer, Marker, Popup, TileLayer, ZoomControl, useMap } from 'react-leaflet';
-import { NO_DESCRIPTION, TYPE_COLOR, TYPE_LABEL } from '../constants.js';
+import { NO_DESCRIPTION, TURKEY_CENTER, TURKEY_ZOOM, TYPE_COLOR, TYPE_LABEL } from '../constants.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import PlaceNote from './PlaceNote.jsx';
 import PlaceFavorite from './PlaceFavorite.jsx';
 import PlacePhoto from './PlacePhoto.jsx';
+import ResetViewControl from './ResetViewControl.jsx';
 
 const ICON_SIZE = 15;
 const FAVORITE_ICON_SIZE = 19;
@@ -90,8 +91,9 @@ export default function MapView({ places }) {
   const popupMaxHeight = usePopupMaxHeight();
 
   return (
-    <MapContainer className="map" center={[39, 35]} zoom={6} minZoom={4} zoomControl={false}>
+    <MapContainer className="map" center={TURKEY_CENTER} zoom={TURKEY_ZOOM} minZoom={4} zoomControl={false}>
       <ZoomControl position="topleft" />
+      <ResetViewControl />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

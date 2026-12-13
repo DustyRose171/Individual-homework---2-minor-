@@ -24,3 +24,7 @@ export const REGIONS = [
 ];
 
 export const NO_DESCRIPTION = 'Описание отсутствует';
+
+// Исходный обзор карты: середина Турции и масштаб, на котором видны все 332 маркера.
+export const TURKEY_CENTER = [39, 35];
+export const TURKEY_ZOOM = 6;

@@ -83,6 +83,7 @@ src/
   place-photo.js          выбор фото из датасета и приведение ссылки к стандартному размеру
   components/
     MapView.jsx           Leaflet, маркеры (обычные и избранные), попапы
+    ResetViewControl.jsx  кнопка «Вернуть обзор Турции» под кнопками масштаба
     PlaceNote.jsx         личная заметка в попапе
     PlaceFavorite.jsx     кнопка «В избранное» в карточке
     PlacePhoto.jsx        фото в карточке с фолбэком
