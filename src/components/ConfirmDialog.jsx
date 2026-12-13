@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 // Подтверждение действия: то же оформление, что у диалога входа.
+// Портал нужен, чтобы диалог не обрезался попапом Leaflet и его transform-слоями.
 export default function ConfirmDialog({
   open,
   title,
@@ -21,7 +23,7 @@ export default function ConfirmDialog({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div className="auth-backdrop" onClick={onCancel}>
       <div
         className="auth-card confirm-card"
@@ -43,6 +45,7 @@ export default function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

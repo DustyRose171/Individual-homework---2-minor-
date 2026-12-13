@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
+import ConfirmDialog from './ConfirmDialog.jsx';
 
 const MAX_NOTE_LENGTH = 2000;
 const SUCCESS_TIMEOUT_MS = 4000;
@@ -10,6 +11,7 @@ export default function PlaceNote({ placeId }) {
   const [value, setValue] = useState(existing?.body ?? '');
   const [status, setStatus] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
     setValue(existing?.body ?? '');
@@ -18,6 +20,7 @@ export default function PlaceNote({ placeId }) {
   useEffect(() => {
     setStatus(null);
     setSaving(false);
+    setConfirmOpen(false);
   }, [placeId]);
 
   // «Сохранено» и «Удалено» гаснут сами, ошибка остаётся до следующей попытки.
@@ -54,9 +57,8 @@ export default function PlaceNote({ placeId }) {
     }
   };
 
-  const remove = async (event) => {
-    event.preventDefault();
-    event.stopPropagation();
+  const remove = async () => {
+    setConfirmOpen(false);
     try {
       await deleteNote(placeId);
       setValue('');
@@ -67,35 +69,54 @@ export default function PlaceNote({ placeId }) {
   };
 
   return (
-    <form className="popup-note" onSubmit={save} onClick={(event) => event.stopPropagation()}>
-      <label className="popup-note-label" htmlFor={`note-${placeId}`}>
-        <span>Личная заметка</span>
-        <span className="popup-note-counter">
-          {value.length} / {MAX_NOTE_LENGTH}
-        </span>
-      </label>
-      <textarea
-        id={`note-${placeId}`}
-        className="popup-note-input"
-        rows={3}
-        maxLength={MAX_NOTE_LENGTH}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        placeholder="Что запомнить об этом месте"
-      />
-      <div className="popup-note-actions">
-        <button type="submit" className="btn btn-sm" disabled={!canSave}>
-          {saving ? 'Сохраняю…' : 'Сохранить'}
-        </button>
-        {existing && (
-          <button type="button" className="btn btn-sm" onClick={remove}>
-            Удалить
+    <>
+      <form className="popup-note" onSubmit={save} onClick={(event) => event.stopPropagation()}>
+        <label className="popup-note-label" htmlFor={`note-${placeId}`}>
+          <span>Личная заметка</span>
+          <span className="popup-note-counter">
+            {value.length} / {MAX_NOTE_LENGTH}
+          </span>
+        </label>
+        <textarea
+          id={`note-${placeId}`}
+          className="popup-note-input"
+          rows={3}
+          maxLength={MAX_NOTE_LENGTH}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          placeholder="Что запомнить об этом месте"
+        />
+        <div className="popup-note-actions">
+          <button type="submit" className="btn btn-sm" disabled={!canSave}>
+            {saving ? 'Сохраняю…' : 'Сохранить'}
           </button>
-        )}
-        {status && (
-          <span className={`popup-note-status popup-note-status--${status.kind}`}>{status.text}</span>
-        )}
-      </div>
-    </form>
+          {existing && (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setConfirmOpen(true);
+              }}
+            >
+              Удалить
+            </button>
+          )}
+          {status && (
+            <span className={`popup-note-status popup-note-status--${status.kind}`}>{status.text}</span>
+          )}
+        </div>
+      </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Удалить заметку?"
+        text="Текст пропадёт, восстановить его не получится."
+        confirmLabel="Удалить"
+        onConfirm={remove}
+        onCancel={() => setConfirmOpen(false)}
+      />
+    </>
   );
 }
