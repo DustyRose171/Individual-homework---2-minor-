@@ -38,6 +38,7 @@ npm run dev
 | `npm run dev:web` | только фронтенд (без API работать не будет) |
 | `npm run build` | сборка `dist/` |
 | `npm start` | production-режим: API раздаёт `dist/` и `/api` на одном порту |
+| `npm test` | API-тесты на `node:test`: сохранение заметки, границы, ошибки |
 | `npm run seed` | создать тестового пользователя или сменить ему пароль |
 | `npm run data` | пересобрать `src/data/places.json` из CSV |
 | `npm run db:snapshot` | согласованный снимок `data/app.db` в `data/snapshots/` |
@@ -114,6 +115,12 @@ scripts/
   screenshot.mjs          скриншот страницы заданного размера
   probe.mjs               разовое JS-выражение на открытой странице через DevTools
 
+test/
+  notes.test.js           API-тесты: заметка, граница 2000/2001, ошибки
+test-support/
+  app.js                  временная БД и запуск приложения для тестов
+  http.js                 fetch-клиент с cookie для тестов
+
 open-db.cmd               двойной клик: снимок базы и просмотр в DB Browser
 .tools/                   портативный DB Browser for SQLite (в git не попадает)
 screenshots/              скриншоты проверок (в git не попадает)
@@ -121,7 +128,7 @@ screenshots/              скриншоты проверок (в git не по�
 
 ## Проверки
 
-Автотестов нет. Интерфейс и консоль проверяются в headless Edge с отладочным портом 9222 скриптами `scripts/check-ui.mjs`, `scripts/check-console.mjs`, `scripts/screenshot.mjs` и `scripts/probe.mjs`; пошаговый порядок — в [AGENTS.md](AGENTS.md#как-проверить-руками).
+Быстрые API-тесты — `npm test`: встроенный `node:test`, временная БД в `os.tmpdir()`, без браузера, dev-сервера и `.env`. В GitHub Actions на push и pull request workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) запускает `npm ci` и `npm test` на Node 24. Интерфейс и консоль проверяются в headless Edge с отладочным портом 9222 скриптами `scripts/check-ui.mjs`, `scripts/check-console.mjs`, `scripts/screenshot.mjs` и `scripts/probe.mjs`; пошаговый порядок — в [AGENTS.md](AGENTS.md#как-проверить-руками).
 
 ## Переменные окружения
 
