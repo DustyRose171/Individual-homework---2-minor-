@@ -1,0 +1,92 @@
+name: Deploy
+
+# Деплой только после успешного CI на push в main.
+# Нужны Variables: VPS_HOST (IP), VPS_USER (denis).
+# Нужны Secrets: VPS_SSH_KEY (приватный ключ), VPS_KNOWN_HOSTS (known_hosts для IP).
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to VPS
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Deploy over SSH
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > "$HOME/.ssh/anatolia_deploy"
+          chmod 600 "$HOME/.ssh/anatolia_deploy"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" | tr -d '\r' > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+          ssh -i "$HOME/.ssh/anatolia_deploy" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+
+          export PATH="/home/denis/.nvm/versions/node/v24.24.0/bin:$PATH"
+          cd /home/denis/vps-temp-app/app
+
+          current_branch="$(git rev-parse --abbrev-ref HEAD)"
+          if [ "$current_branch" != "main" ]; then
+            echo "::error::VPS repo is on '$current_branch', expected main"
+            exit 1
+          fi
+
+          # Не трогаем локальные правки: при tracked-изменениях деплой останавливается.
+          if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "::error::VPS has uncommitted tracked changes; deploy aborted"
+            git status --short --untracked-files=no
+            exit 1
+          fi
+
+          git pull --ff-only origin main
+          npm ci
+          npm run build
+          sudo -n /usr/bin/systemctl restart anatolia-app
+          REMOTE
