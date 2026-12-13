@@ -1,19 +1,31 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 
+const MAX_NOTE_LENGTH = 2000;
+const SUCCESS_TIMEOUT_MS = 4000;
+
 export default function PlaceNote({ placeId }) {
   const { user, notes, saveNote, deleteNote } = useAuth();
   const existing = notes[placeId];
   const [value, setValue] = useState(existing?.body ?? '');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setValue(existing?.body ?? '');
   }, [placeId, existing?.body]);
 
   useEffect(() => {
-    setStatus('');
+    setStatus(null);
+    setSaving(false);
   }, [placeId]);
+
+  // «Сохранено» и «Удалено» гаснут сами, ошибка остаётся до следующей попытки.
+  useEffect(() => {
+    if (status?.kind !== 'success') return undefined;
+    const timer = setTimeout(() => setStatus(null), SUCCESS_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [status]);
 
   if (!user) {
     return (
@@ -23,15 +35,22 @@ export default function PlaceNote({ placeId }) {
     );
   }
 
+  const trimmed = value.trim();
+  const dirty = trimmed !== (existing?.body ?? '');
+  const canSave = trimmed.length > 0 && dirty && !saving;
+
   const save = async (event) => {
     event.preventDefault();
     event.stopPropagation();
-    if (!value.trim()) return;
+    if (!canSave) return;
+    setSaving(true);
     try {
       await saveNote(placeId, value);
-      setStatus('Сохранено');
+      setStatus({ kind: 'success', text: 'Сохранено' });
     } catch (error) {
-      setStatus(error.message);
+      setStatus({ kind: 'error', text: error.message });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -41,36 +60,41 @@ export default function PlaceNote({ placeId }) {
     try {
       await deleteNote(placeId);
       setValue('');
-      setStatus('Удалено');
+      setStatus({ kind: 'success', text: 'Удалено' });
     } catch (error) {
-      setStatus(error.message);
+      setStatus({ kind: 'error', text: error.message });
     }
   };
 
   return (
     <form className="popup-note" onSubmit={save} onClick={(event) => event.stopPropagation()}>
       <label className="popup-note-label" htmlFor={`note-${placeId}`}>
-        Личная заметка
+        <span>Личная заметка</span>
+        <span className="popup-note-counter">
+          {value.length} / {MAX_NOTE_LENGTH}
+        </span>
       </label>
       <textarea
         id={`note-${placeId}`}
         className="popup-note-input"
         rows={3}
-        maxLength={2000}
+        maxLength={MAX_NOTE_LENGTH}
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder="Что запомнить об этом месте"
       />
       <div className="popup-note-actions">
-        <button type="submit" className="btn btn-sm">
-          Сохранить
+        <button type="submit" className="btn btn-sm" disabled={!canSave}>
+          {saving ? 'Сохраняю…' : 'Сохранить'}
         </button>
         {existing && (
           <button type="button" className="btn btn-sm" onClick={remove}>
             Удалить
           </button>
         )}
-        {status && <span className="popup-note-status">{status}</span>}
+        {status && (
+          <span className={`popup-note-status popup-note-status--${status.kind}`}>{status.text}</span>
+        )}
       </div>
     </form>
   );

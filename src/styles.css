@@ -963,12 +963,22 @@ body {
 }
 
 .popup-note-label {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 4px;
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
+}
+
+.popup-note-counter {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
 }
 
 .popup-note-input {
@@ -1006,10 +1016,20 @@ body {
   border-radius: 6px;
 }
 
+.popup-note-actions .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .popup-note-status {
   font-size: 12px;
   font-style: italic;
   color: var(--ink-muted);
+}
+
+.popup-note-status--error {
+  font-style: normal;
+  color: var(--accent);
 }
 
 .popup-note-hint {
