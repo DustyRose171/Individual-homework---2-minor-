@@ -7,7 +7,7 @@
 Node.js 26 лежит в `C:\Program Files\nodejs` и не добавлен в PATH. В каждой сессии PowerShell:
 
 ```powershell
-cd C:\Users\Arina\Desktop\идз-1
+cd C:\Users\Arina\Documents\GitHub\Individual-homework---2-minor-
 $env:PATH = "C:\Program Files\nodejs;$env:PATH"
 $env:npm_config_cache = "$PWD\.npm-cache"
 $env:TEMP = "$PWD\.build-tmp"

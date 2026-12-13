@@ -6,10 +6,10 @@
 
 ## Первый запуск
 
-Нужен Node.js 23.4+ (проверено на 26): встроенный `node:sqlite` появился в 22 только с флагом `--experimental-sqlite`. В этом окружении Node лежит в `C:\Program Files\nodejs`, но не в PATH:
+Нужен Node.js 23.4+ (проверено на 26.13.0): встроенный `node:sqlite` появился в 22 только с флагом `--experimental-sqlite`. В этом окружении Node лежит в `C:\Program Files\nodejs`, но не в PATH:
 
 ```powershell
-cd C:\Users\Arina\Desktop\идз-1
+cd C:\Users\Arina\Documents\GitHub\Individual-homework---2-minor-
 $env:PATH = "C:\Program Files\nodejs;$env:PATH"
 
 npm install
@@ -108,9 +108,19 @@ scripts/
   build-data.mjs          CSV → JSON
   db-snapshot.mjs         снимок базы для просмотра и бэкапа
   db-view.mjs             снимок + DB Browser for SQLite
+  check-ui.mjs            проверка интерфейса в headless Edge: маркеры, фильтр, попап
+  check-console.mjs       ошибки и исключения в консоли браузера
+  screenshot.mjs          скриншот страницы заданного размера
+  probe.mjs               разовое JS-выражение на открытой странице через DevTools
 
 open-db.cmd               двойной клик: снимок базы и просмотр в DB Browser
+.tools/                   портативный DB Browser for SQLite (в git не попадает)
+screenshots/              скриншоты проверок (в git не попадает)
 ```
+
+## Проверки
+
+Автотестов нет. Интерфейс и консоль проверяются в headless Edge с отладочным портом 9222 скриптами `scripts/check-ui.mjs`, `scripts/check-console.mjs`, `scripts/screenshot.mjs` и `scripts/probe.mjs`; пошаговый порядок — в [AGENTS.md](AGENTS.md#как-проверить-руками).
 
 ## Переменные окружения
 
