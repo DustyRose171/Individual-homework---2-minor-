@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.npm-cache/
+.tmp/
+.build-tmp/
+screenshots/
+*.local
+.tools/
+
+# секреты и локальная база
+.env
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/snapshots/
+
+# инструменты разработчика (портативный DB Browser, скачивается вручную)
+.tools/
